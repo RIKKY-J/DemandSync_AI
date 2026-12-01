@@ -13,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { AlertTriangle, Award, Boxes, TrendingUp } from "lucide-react";
+import { AlertTriangle, Award, Boxes, Sparkles, TrendingUp } from "lucide-react";
 import { fetchOverview } from "@/lib/api";
 import type { OverviewResponse } from "@/lib/types";
 import { KpiCard } from "@/components/inventory/KpiCard";
@@ -44,7 +44,7 @@ export default function OverviewPage() {
   }, []);
 
   if (loading && !data) {
-    return <div className="p-8 text-sm text-slate-500">Loading overview & model metrics...</div>;
+    return <div className="p-8 text-sm text-slate-500">Loading Kaggle Full-M5 overview...</div>;
   }
 
   if (error || !data) {
@@ -55,16 +55,23 @@ export default function OverviewPage() {
     );
   }
 
-  const { kpis, model_comparison, split } = data;
+  const { kpis, model_comparison } = data;
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-slate-900">Overview & Model Comparison</h2>
-        <p className="text-sm text-slate-500">
-          Store CA_1 (60 balanced M5 SKUs) · 28-day chronological test split ({split.test_start} to{" "}
-          {split.test_end})
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold text-slate-900">
+            Overview & Kaggle Full-M5 Leaderboard
+          </h2>
+          <p className="text-sm text-slate-500">
+            Store CA_1 live sample (60 SKUs) scored by full-scale Kaggle M5 GBDT boosters
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-800">
+          <Sparkles className="h-3.5 w-3.5 text-blue-600" />
+          Powered by Full M5 Kaggle Models (10 Stores · 30,490 SKUs)
+        </span>
       </div>
 
       {/* 4 KPI Cards */}
@@ -72,7 +79,7 @@ export default function OverviewPage() {
         <KpiCard
           title="Total Units Sold"
           value={kpis.total_units_sold.toLocaleString()}
-          subtitle="Across 60 M5 SKUs (1 year)"
+          subtitle="CA_1 60-SKU local window (365d)"
           accent="blue"
           icon={<TrendingUp className="h-4 w-4" />}
         />
@@ -90,9 +97,9 @@ export default function OverviewPage() {
           icon={<AlertTriangle className="h-4 w-4" />}
         />
         <KpiCard
-          title="Best Model RMSE"
-          value={kpis.best_model_rmse !== null ? kpis.best_model_rmse.toFixed(4) : "—"}
-          subtitle={`Selected model: ${kpis.best_model}`}
+          title="Full-M5 Best RMSE"
+          value={kpis.best_model_rmse.toFixed(4)}
+          subtitle={kpis.best_model}
           accent="emerald"
           icon={<Award className="h-4 w-4" />}
         />
@@ -102,7 +109,7 @@ export default function OverviewPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-1 text-sm font-semibold text-slate-900">
-            Daily Sales Trend (60 SKUs)
+            Daily Sales Trend (CA_1 · 60 SKUs)
           </h3>
           <p className="mb-4 text-xs text-slate-500">Aggregated daily unit sales volume</p>
           <div className="h-72 w-full">
@@ -127,14 +134,14 @@ export default function OverviewPage() {
 
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 className="mb-1 text-sm font-semibold text-slate-900">
-            4-Model Error Comparison (28-Day Holdout)
+            Kaggle Full-M5 Test Leaderboard (30,490 Series)
           </h3>
           <p className="mb-4 text-xs text-slate-500">Lower MAE and RMSE indicate higher accuracy</p>
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={model_comparison}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="model" tick={{ fontSize: 11, fill: "#475569" }} />
+                <XAxis dataKey="model" tick={{ fontSize: 10, fill: "#475569" }} interval={0} />
                 <YAxis tick={{ fontSize: 11, fill: "#64748b" }} />
                 <Tooltip />
                 <Legend />
@@ -146,11 +153,14 @@ export default function OverviewPage() {
         </div>
       </div>
 
-      {/* Model Comparison Table */}
+      {/* Kaggle Test Leaderboard Table */}
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 className="mb-3 text-sm font-semibold text-slate-900">
-          Model Evaluation Table (MAE, RMSE, WMAPE)
-        </h3>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Kaggle Full-M5 Test Set Leaderboard (MAE, RMSE, WMAPE)
+          </h3>
+          <span className="text-xs text-slate-500">{data.dataset}</span>
+        </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
@@ -158,28 +168,28 @@ export default function OverviewPage() {
                 <th className="py-2 pr-4 font-medium">Model</th>
                 <th className="py-2 pr-4 text-right font-medium">MAE</th>
                 <th className="py-2 pr-4 text-right font-medium">RMSE</th>
-                <th className="py-2 text-right font-medium">WMAPE</th>
+                <th className="py-2 text-right font-medium">WMAPE (%)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {model_comparison.map((row) => {
-                const isBest = row.model === kpis.best_model;
+                const isEnsemble = row.model.includes("Ensemble");
                 return (
                   <tr
                     key={row.model}
-                    className={isBest ? "bg-blue-50/60 font-semibold" : "hover:bg-slate-50"}
+                    className={isEnsemble ? "bg-blue-50/70 font-semibold" : "hover:bg-slate-50"}
                   >
                     <td className="py-2.5 pr-4 text-slate-900">
                       {row.model}
-                      {isBest && (
+                      {isEnsemble && (
                         <span className="ml-2 rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-semibold text-white">
-                          Best
+                          Active Ensemble
                         </span>
                       )}
                     </td>
                     <td className="py-2.5 pr-4 text-right">{row.mae.toFixed(4)}</td>
                     <td className="py-2.5 pr-4 text-right">{row.rmse.toFixed(4)}</td>
-                    <td className="py-2.5 text-right">{(row.wmape * 100).toFixed(2)}%</td>
+                    <td className="py-2.5 text-right">{row.wmape_pct.toFixed(2)}%</td>
                   </tr>
                 );
               })}

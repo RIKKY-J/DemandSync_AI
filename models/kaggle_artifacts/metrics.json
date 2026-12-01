@@ -1,0 +1,47 @@
+{
+  "dataset": "Full M5 (All 10 Stores, 30,490 Series, 1,913 Days)",
+  "split_ratios": {
+    "train": 0.8,
+    "val": 0.1,
+    "test": 0.1
+  },
+  "best_lgbm_params": {
+    "objective": "tweedie",
+    "tweedie_variance_power": 1.2,
+    "num_leaves": 127,
+    "learning_rate": 0.05,
+    "min_child_samples": 100
+  },
+  "test_leaderboard": [
+    {
+      "Model": "Top-3 GBDT Ensemble",
+      "MAE": 0.975,
+      "RMSE": 2.1077,
+      "WMAPE (%)": 75.18
+    },
+    {
+      "Model": "LightGBM (Optimized Tweedie)",
+      "MAE": 0.9735,
+      "RMSE": 2.1084,
+      "WMAPE (%)": 75.07
+    },
+    {
+      "Model": "LightGBM (Default MSE)",
+      "MAE": 0.9824,
+      "RMSE": 2.1113,
+      "WMAPE (%)": 75.75
+    },
+    {
+      "Model": "XGBoost (Tweedie)",
+      "MAE": 0.9761,
+      "RMSE": 2.1242,
+      "WMAPE (%)": 75.27
+    },
+    {
+      "Model": "CatBoost (Native Cat)",
+      "MAE": 0.9827,
+      "RMSE": 2.129,
+      "WMAPE (%)": 75.77
+    }
+  ]
+}

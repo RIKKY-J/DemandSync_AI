@@ -8,19 +8,18 @@ __pycache__/
 venv/
 env/
 
-# Data & Databases
+# Data & Databases (keep compact 1.7MB m5_subset.csv & 12KB inventory.db for deployment)
 data/raw/*
 !data/raw/.gitkeep
-data/m5_subset.csv
 data/forecasts.csv
-*.db
 *.db-wal
 *.db-shm
 *.sqlite
 *.sqlite3
 
-# Models
+# Models (exclude >100MB GitHub limit artifact locally; lgbm & catboost <100MB are included)
 models/*.pkl
+models/kaggle_artifacts/xgboost_tweedie.json
 
 # Next.js / Frontend
 frontend/node_modules/

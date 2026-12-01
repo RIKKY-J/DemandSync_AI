@@ -95,7 +95,7 @@ export default function InventoryPage() {
       <div>
         <h2 className="text-xl font-bold text-slate-900">Inventory & Reorder Alerts</h2>
         <p className="text-sm text-slate-500">
-          Safety Stock = 1.65 × RMSE × √Lead Time · Reorder Point = Lead Demand + Safety Stock
+          Powered by Kaggle Full-M5 Ensemble 7-day forecasts · Safety Stock = 1.65 × Ensemble RMSE × √Lead Time
         </p>
       </div>
 

@@ -3,6 +3,8 @@ import type {
   InventoryItem,
   InventoryListResponse,
   OverviewResponse,
+  PredictWhatIfRequest,
+  PredictWhatIfResponse,
 } from "./types";
 
 const API_BASE =
@@ -31,6 +33,15 @@ export function fetchOverview(): Promise<OverviewResponse> {
 export function fetchForecast(itemId?: string): Promise<ForecastResponse> {
   const qs = itemId ? `?item_id=${encodeURIComponent(itemId)}` : "";
   return apiFetch<ForecastResponse>(`/api/forecast${qs}`);
+}
+
+export function postPredictWhatIf(
+  payload: PredictWhatIfRequest
+): Promise<PredictWhatIfResponse> {
+  return apiFetch<PredictWhatIfResponse>("/api/predict", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export function fetchInventory(): Promise<InventoryListResponse> {
